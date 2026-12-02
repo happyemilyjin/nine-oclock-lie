@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Nine O'Clock Lie — Tokikage House</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#f6efe2;--muted:#b7aec6;--gold:#f2b632;--teal:#37c2b4;--panel:rgba(14,11,24,.82);--line:rgba(242,182,50,.55)}
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#07060c;color:var(--ink);font:16px/1.5 "Trebuchet MS","Segoe UI",system-ui,sans-serif}
+canvas{display:block}
+.hide{opacity:0!important;pointer-events:none!important}
+#hud{position:fixed;inset:0;pointer-events:none}
+#obj{position:fixed;top:16px;left:18px;padding:8px 14px 8px 12px;background:var(--panel);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;font-size:14px;letter-spacing:.02em;transition:opacity .4s;max-width:46vw}
+#obj small{display:block;font-size:10px;letter-spacing:.3em;color:var(--gold);text-transform:uppercase}
+#room{position:fixed;top:16px;right:18px;text-align:right;font-size:12px;letter-spacing:.32em;color:var(--muted);text-transform:uppercase;transition:opacity .4s}
+#room b{display:block;color:var(--ink);font-size:15px;letter-spacing:.24em}
+#ev{position:fixed;right:18px;top:68px;display:flex;flex-direction:column;gap:6px;transition:opacity .4s}
+#ev i{display:grid;place-items:center;width:36px;height:36px;border-radius:8px;background:var(--panel);border:1px solid var(--line);font-style:normal;font-size:18px}
+#prompt{position:fixed;left:50%;bottom:16%;transform:translateX(-50%);background:var(--panel);padding:7px 16px;border-radius:20px;border:1px solid var(--line);font-size:15px;transition:opacity .2s;white-space:nowrap}
+#prompt kbd{display:inline-block;min-width:1.5em;padding:0 6px;margin-right:8px;border-radius:4px;background:var(--gold);color:#1a1020;font:700 12px system-ui;text-align:center}
+#help{position:fixed;left:18px;bottom:14px;font-size:12px;color:var(--muted);background:var(--panel);padding:6px 12px;border-radius:8px;transition:opacity .4s}
+#help kbd{color:var(--ink);font-weight:700}
+/* dialogue */
+#dlg{position:fixed;left:50%;bottom:4vh;transform:translateX(-50%);width:min(920px,calc(100vw - 28px));pointer-events:auto;transition:opacity .25s,transform .25s}
+#dlg.hide{transform:translate(-50%,18px)}
+#box{position:relative;background:linear-gradient(180deg,rgba(18,14,32,.92),rgba(10,8,20,.95));border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:26px 28px 20px;min-height:120px;box-shadow:0 16px 50px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+#box:before{content:"";position:absolute;inset:6px;border:1px solid rgba(242,182,50,.18);border-radius:10px;pointer-events:none}
+#who{position:absolute;top:-17px;left:22px;padding:4px 18px;border-radius:6px;font-weight:700;letter-spacing:.12em;font-size:14px;color:#140c18;background:var(--gold);transform:skewX(-12deg);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#who span{display:inline-block;transform:skewX(12deg)}
+#role{position:absolute;top:-13px;left:auto;margin-left:10px;font-size:11px;letter-spacing:.28em;color:var(--muted);text-transform:uppercase}
+#txt{font-size:20px;line-height:1.55;min-height:62px;text-shadow:0 1px 0 #000}
+#txt.nar{font-style:italic;color:#d8d0ea}
+#next{position:absolute;right:18px;bottom:12px;width:0;height:0;border:7px solid transparent;border-top-color:var(--gold);animation:bob 1s infinite}
+@keyframes bob{50%{transform:translateY(4px)}}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:-30px}#choices:empty{display:none}
+#choices button,.btn{pointer-events:auto;text-align:left;background:rgba(255,255,255,.05);color:var(--ink);border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:8px 14px;font:inherit;font-size:15px;cursor:pointer;transition:background .15s,transform .15s,border-color .15s}
+#choices button:hover,#choices button.on,.btn:hover{background:rgba(242,182,50,.16);border-color:var(--gold);transform:translateX(4px)}
+#choices button .new{font-size:10px;letter-spacing:.2em;color:var(--gold);margin-left:8px}
+#choices button.done{color:var(--muted)}
+/* evidence picker / notebook */
+#book{position:fixed;inset:0;display:grid;place-items:center;background:rgba(6,4,14,.72);backdrop-filter:blur(6px);pointer-events:auto;transition:opacity .3s;z-index:5}
+#bookIn{width:min(980px,calc(100vw - 28px));max-height:88vh;overflow:auto;background:linear-gradient(160deg,#1a1430,#0e0b1c);border:1px solid var(--line);border-radius:16px;padding:26px 30px;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+#bookIn h2{margin:0 0 4px;font-size:13px;letter-spacing:.4em;color:var(--gold);text-transform:uppercase}
+#bookIn h1{margin:0 0 18px;font:700 26px Georgia,serif;letter-spacing:.02em}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.card{position:relative;padding:14px 14px 12px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);cursor:default;transition:transform .15s,border-color .15s,background .15s}
+.card.pick{cursor:pointer}.card.pick:hover{transform:translateY(-3px);border-color:var(--gold);background:rgba(242,182,50,.1)}
+.card .ic{font-size:28px;line-height:1}.card b{display:block;margin:6px 0 4px;font-size:15px}.card p{margin:0;font-size:13px;color:#cfc6dd;line-height:1.4}
+.card.missing{opacity:.35}
+#people{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.chip{padding:6px 12px;border-radius:16px;font-size:13px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);pointer-events:auto}
+.chip.pick{cursor:pointer}.chip.pick:hover{border-color:var(--gold);background:rgba(242,182,50,.16)}
+#bookQ{font-size:20px;margin:0 0 16px;padding:12px 16px;border-left:3px solid var(--gold);background:rgba(242,182,50,.08);border-radius:0 8px 8px 0}
+#close{float:right}
+/* cinema */
+.lb{position:fixed;left:0;right:0;height:0;background:#000;transition:height .5s cubic-bezier(.4,0,.2,1);z-index:2}
+#lbT{top:0}#lbB{bottom:0}
+body.cine .lb{height:7vh}
+body.cine #dlg{bottom:calc(7vh + 12px)}
+body.cine #obj,body.cine #room,body.cine #ev,body.cine #help,body.cine #prompt{opacity:0}
+#card{position:fixed;inset:0;display:grid;place-items:center;pointer-events:none;z-index:4}
+#card .in{text-align:center;transform:translateY(10px);opacity:0;transition:all .7s cubic-bezier(.2,.8,.2,1)}
+#card.show .in{transform:none;opacity:1}
+#card .no{font-size:12px;letter-spacing:.6em;color:var(--gold)}
+#card .nm{font:700 clamp(34px,6vw,72px) Georgia,serif;letter-spacing:.14em;text-shadow:0 6px 30px rgba(0,0,0,.8);margin:6px 0}
+#card .bar{height:2px;width:0;margin:0 auto;background:linear-gradient(90deg,transparent,var(--gold),transparent);transition:width 1s .2s}
+#card.show .bar{width:min(520px,70vw)}
+#card .sb{font-size:14px;letter-spacing:.2em;color:#d9d0e8;margin-top:10px;font-style:italic}
+#toast{position:fixed;left:50%;top:22%;transform:translate(-50%,-10px);padding:12px 22px;border-radius:12px;background:linear-gradient(90deg,rgba(242,182,50,.95),rgba(255,214,120,.95));color:#1a1020;font-weight:700;box-shadow:0 10px 40px rgba(242,182,50,.35);transition:all .35s;z-index:6;display:flex;gap:12px;align-items:center}
+#toast.hide{transform:translate(-50%,-30px)}
+#toast .ic{font-size:26px}#toast small{display:block;font-size:10px;letter-spacing:.3em}
+#hearts{position:fixed;top:16px;left:50%;transform:translateX(-50%);font-size:22px;letter-spacing:4px;z-index:6;transition:opacity .3s}
+#hearts span{color:#3a2a3a}#hearts span.on{color:#ff5a7a;text-shadow:0 0 10px rgba(255,90,122,.7)}
+/* title & loading */
+#title{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(30,22,60,.4),rgba(5,4,10,.9));z-index:8;transition:opacity 1s;pointer-events:auto;text-align:center}
+#title .k{font-size:13px;letter-spacing:.7em;color:var(--gold)}
+#title h1{font:700 clamp(40px,7vw,92px)/1 Georgia,serif;margin:.25em 0 .1em;letter-spacing:.04em;background:linear-gradient(180deg,#fff,#f2d79a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 24px rgba(0,0,0,.8))}
+#title .h{letter-spacing:.5em;color:#cfc6e2;font-size:13px;text-transform:uppercase}
+#title button{margin-top:36px;padding:12px 38px;border-radius:30px;font:700 15px system-ui;letter-spacing:.3em;background:var(--gold);color:#1a1020;border:0;cursor:pointer;box-shadow:0 10px 40px rgba(242,182,50,.35);transition:transform .2s}
+#title button:hover{transform:scale(1.06)}
+#title button:disabled{opacity:.5;cursor:wait}
+#title .ctrl{margin-top:22px;color:var(--muted);font-size:13px}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7}
+#fade{position:fixed;inset:0;background:#05040a;opacity:0;pointer-events:none;z-index:7;transition:opacity .45s}
+#fade.on{opacity:1}
+#end{position:fixed;inset:0;display:grid;place-items:center;background:rgba(5,4,10,.85);z-index:9;text-align:center;pointer-events:auto;transition:opacity 1.5s}
+#end h1{font:700 clamp(40px,7vw,88px) Georgia,serif;letter-spacing:.2em;margin:0;color:var(--gold)}
+#end p{color:#d9d0e8;letter-spacing:.12em}
+</style>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/jsm/"}}</script>
+</head>
+<body>
+<div class="lb" id="lbT"></div><div class="lb" id="lbB"></div>
+<div id="hud">
+  <div id="obj" class="hide"><small>Objective</small><span></span></div>
+  <div id="room" class="hide"><span></span><b></b></div>
+  <div id="ev" class="hide"></div>
+  <div id="prompt" class="hide"></div>
+  <div id="help" class="hide"><kbd>WASD</kbd>/click move · <kbd>E</kbd> interact · <kbd>N</kbd> notebook · <kbd>M</kbd> map</div>
+</div>
+<div id="hearts" class="hide"></div>
+<div id="dlg" class="hide"><div id="box"><div id="who"><span></span></div><div id="txt"></div><div id="choices"></div><div id="next"></div></div></div>
+<div id="book" class="hide"><div id="bookIn"><button class="btn" id="close">Close ✕</button><h2 id="bookK">Detective's notebook</h2><h1 id="bookH">Evidence</h1><div id="bookQ" class="hide"></div><div id="cards"></div><div id="people"></div></div></div>
+<div id="card"><div class="in"><div class="no"></div><div class="nm"></div><div class="bar"></div><div class="sb"></div></div></div>
+<div id="toast" class="hide"><span class="ic"></span><div><small>EVIDENCE ADDED</small><span class="t"></span></div></div>
+<div id="title"><div><div class="k">CASE 01 · TOKIKAGE HOUSE</div><h1>The Nine O'Clock Lie</h1><div class="h">An anime mystery in six rooms</div><button id="start" disabled>LOADING…</button><div class="ctrl">WASD or click to move · E to talk / inspect · N notebook · M map</div></div></div>
+<div id="fade"></div><div id="flash"></div>
+<div id="end" class="hide"></div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
