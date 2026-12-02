@@ -36,7 +36,7 @@ function belt(c, y, h, color, off, buckle) { c.shell(y - h / 2, y + h / 2, (yy, 
 function cuff(c, s, t, r, h, color, off = 0.006, kind = 0) { const S = s > 0 ? 'L' : 'R', P = x => c.armPt(s, x).toArray(); const w = { ['fore' + S]: 1 }; c.m.tube([{ p: P(t - h), r: r + off, w }, { p: P(t - h * 0.5), r: r + off + 0.002, w }, { p: P(t), r: r + off + 0.001, w }], { ref: [0, 0, 1], color, kind, seg: 22, sub: 3, capStart: true, capLen: 0.12 }); }
 
 // ---------------------------------------------------------------- SORA
-const sora = { id: 'sora', name: 'Sora Minase', role: 'Detective', color: '#37c2b4',
+const sora = { id: 'sora', name: 'Conan Edogawa', role: 'Detective', color: '#37c2b4',
   body: { H: 1.60, skin: '#ffe3d4', bust: 0.55, limb: 0.97, headK: 1.14 }, hair: '#4aa7ad', hairTip: '#a9e8dc',
   face: { iris: ['#7a2f0c', '#e08a1c', '#ffd773'], lash: '#1d2430', brow: '#2c6f78', skinShade: '#eba894', blush: 0.26, eh: 0.0455, ew: 0.051 },
   build(c) {
@@ -318,7 +318,7 @@ const amano = { id: 'amano', name: 'Dr. Kaoru Amano', role: 'The physician', col
 
 // Companions: invisible driver rigs for user-supplied models (web/models/cast.json).
 const plainFace = { iris: ['#2a2a40', '#5a6a9a', '#b0c0e0'], lash: '#1a1a22', brow: '#2a2a30', skinShade: '#e3a89a' };
-const partner = { id: 'partner', name: 'Partner', role: 'Companion', color: '#7a6ad8', body: { H: 1.80, male: true, sw: 0.165 }, hair: '#222', face: plainFace, build() {} };
-const friend = { id: 'friend', name: 'Friend', role: 'Companion', color: '#d86a9a', body: { H: 1.62, bust: 0.4 }, hair: '#333', face: plainFace, build() {} };
+const partner = { id: 'partner', name: 'Kogoro Mouri', role: 'Companion', color: '#7a6ad8', body: { H: 1.80, male: true, sw: 0.165 }, hair: '#222', face: plainFace, build() {} };
+const friend = { id: 'friend', name: 'Ran Mouri', role: 'Companion', color: '#d86a9a', body: { H: 1.62, bust: 0.4 }, hair: '#333', face: plainFace, build() {} };
 export const CAST = { sora, hatano, aoi, shizuka, hana, ren, amano, partner, friend };
 export const makeCharacter = id => new Character(CAST[id]);

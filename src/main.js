@@ -29,7 +29,7 @@ const ready = () => KEY_EV.every(e => S.ev.has(e));
 
 // ---------------------------------------------------------------- loading
 async function load() {
-  const ids = Object.keys(CAST); for (let i = 0; i < ids.length; i++) { $('#start').textContent = `LOADING ${ids[i].toUpperCase()}…`; await wait(16); const c = makeCharacter(ids[i]); chars[ids[i]] = c; c.group.visible = false; scene.add(c.group); }
+  const ids = Object.keys(CAST); for (let i = 0; i < ids.length; i++) { $('#start').textContent = `LOADING ${CAST[ids[i]].name.toUpperCase()}…`; await wait(16); const c = makeCharacter(ids[i]); chars[ids[i]] = c; c.group.visible = false; scene.add(c.group); }
   player = chars.sora; player.group.visible = true;
   // user-supplied rigged models
   S.followers = [];
@@ -265,7 +265,7 @@ async function finale() {
   $('#hearts').classList.remove('hide'); drawHearts();
   for (let i = 0; i < DEDUCTION.length; i++) {
     const D = DEDUCTION[i];
-    for (;;) { const e = await pickEvidence(`${i + 1} / ${DEDUCTION.length} · ${D.q}`, false); if (e === D.a) { await say(D.ok, { keep: true }); break; } S.hearts--; drawHearts(); sfx.wrong(); shake = .6; await say([['ren', ['Is that really the best you have?', 'That proves nothing, detective.', 'Are you guessing now?'][S.hearts % 3], 'smirk', 'cross']], { keep: true }); if (S.hearts <= 0) { S.hearts = 3; drawHearts(); await say([['hatano', 'Easy, Minase. Take a breath and go over it again.', 'worried', 'talk']], { keep: true }); } }
+    for (;;) { const e = await pickEvidence(`${i + 1} / ${DEDUCTION.length} · ${D.q}`, false); if (e === D.a) { await say(D.ok, { keep: true }); break; } S.hearts--; drawHearts(); sfx.wrong(); shake = .6; await say([['ren', ['Is that really the best you have?', 'That proves nothing, detective.', 'Are you guessing now?'][S.hearts % 3], 'smirk', 'cross']], { keep: true }); if (S.hearts <= 0) { S.hearts = 3; drawHearts(); await say([['hatano', 'Easy, Conan. Take a breath and go over it again.', 'worried', 'talk']], { keep: true }); } }
   }
   // accusation
   for (;;) {
